@@ -49,7 +49,7 @@ Naudotojai (`User`) ir jų prisijungimo sesijos (`UserSession`) nėra taikomosio
 1. Nusiklonuokite repozitoriją:
 
    ```bash
-   git clone <repozitorijos-adresas>
+   git clone https://github.com/Kyborgenia-a/dndwiki/tree/lab3-branch
    ```
 
 2. Projekto aplanke nustatykite MySQL prisijungimo eilutę. Slaptažodis saugomas User Secrets, todėl į repozitoriją nepatenka:
