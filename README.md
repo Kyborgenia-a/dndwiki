@@ -1,6 +1,6 @@
 # D&D Forum API
 
-REST API forumui ir wiki apie stalo vaidmenų žaidimą „Dungeons & Dragons“. Sistemoje vartotojai dalijasi savo kūryba, diskutuoja ir randa informaciją apie žaidimą: klases, rases, homebrew turinį ir patarimus žaidimų vedėjams.
+Forumas ir wiki apie stalo vaidmenų žaidimą „Dungeons & Dragons“: REST API ir React naudotojo sąsaja. Sistemoje vartotojai dalijasi savo kūryba, diskutuoja ir randa informaciją apie žaidimą: klases, rases, homebrew turinį ir patarimus žaidimų vedėjams.
 
 ## Technologijos
 
@@ -13,7 +13,8 @@ REST API forumui ir wiki apie stalo vaidmenų žaidimą „Dungeons & Dragons“
 | Slaptažodžiai | ASP.NET Core `PasswordHasher` (PBKDF2-HMAC-SHA512, 100 000 iteracijų) |
 | API specifikacija | OpenAPI 3.1 (Microsoft.AspNetCore.OpenApi) |
 | Testavimas | Postman kolekcija su testais |
-| Front end | React.js (vėlesniuose etapuose) |
+| Front end | React 19 + TypeScript, Vite, React Router, lucide-react ikonos, Fontsource šriftai |
+| Talpinimas | Azure App Service (API ir UI kartu) + Azure Database for MySQL |
 
 ## Duomenų modelis
 
@@ -360,6 +361,7 @@ Kolekcija pati užregistruoja testinį naudotoją, susikuria testinius duomenis 
 ## Projekto struktūra
 
 ```
+├── client/          React naudotojo sąsaja (žr. skyrių „Naudotojo sąsaja“)
 ├── Auth/            JWT, refresh token sesijos, cookie, rolės ir autorizacijos politika
 ├── Controllers/     API kontroleriai (Auth, Users, Categories, Posts, Comments, Dashboard, ApiRoot)
 ├── Data/            DbContext ir pradiniai duomenys
@@ -369,7 +371,106 @@ Kolekcija pati užregistruoja testinį naudotoją, susikuria testinius duomenis 
 ├── Models/          Duomenų bazės esybės
 ├── Queries/         Puslapiavimo ir filtrų parametrai
 ├── Validation/      400 ir 422 klaidų atskyrimas
-├── docs/            Statinė OpenAPI specifikacija
+├── wwwroot/         Sukompiliuota React aplikacija (sugeneruojama, į Git nekeliama)
+├── docs/            Statinė OpenAPI specifikacija ir wireframe'ai (docs/wireframes)
 ├── postman/         Postman kolekcija su testais
 └── Program.cs       Programos konfigūracija
 ```
+
+## Naudotojo sąsaja (3 laboratorinis darbas)
+
+### Wireframe'ai
+
+Prieš kuriant sąsają suprojektuoti visi pagrindiniai langai:
+
+| Langas | Wireframe |
+|---|---|
+| Pradžia (desktop) | ![Pradžia](docs/wireframes/01-pradzia.png) |
+| Kategorija su įrašais, filtrai | ![Kategorija](docs/wireframes/02-kategorija.png) |
+| Įrašas su komentarais | ![Įrašas](docs/wireframes/03-irasas.png) |
+| Prisijungimas ir registracija | ![Prisijungimas](docs/wireframes/04-prisijungimas-registracija.png) |
+| Modaliniai langai | ![Modalai](docs/wireframes/05-modaliniai-langai.png) |
+| Panelė ir naudotojų valdymas | ![Panelė](docs/wireframes/06-panele-naudotojai.png) |
+| Mobili versija (≤ 768px) ir hamburger meniu | ![Mobile](docs/wireframes/07-mobile.png) |
+
+### Paleidimas kuriant
+
+Reikia [Node.js 20+](https://nodejs.org).
+
+1. Paleiskite API (Visual Studio F5, profilis `https`, adresas `https://localhost:7135`).
+2. Kitame terminale:
+
+   ```bash
+   cd client
+   npm install
+   npm run dev
+   ```
+
+3. Atidarykite `http://localhost:5173`. Vite visas `/api` užklausas persiunčia į API (`client/vite.config.ts`), todėl naršyklei UI ir API atrodo kaip viena svetainė ir refresh token cookie veikia be CORS.
+
+### Paleidimas kaip viena aplikacija
+
+```bash
+cd client
+npm run build
+```
+
+Sukompiliuota aplikacija įrašoma į projekto `wwwroot` aplanką (kelias nurodytas `client/vite.config.ts`, kintamasis `apiWwwroot`). Tada API adresu `https://localhost:7135` atidaroma ir sąsaja: `Program.cs` ją aptarnauja per `UseStaticFiles()`, o nežinomus adresus nukreipia į `index.html` (`MapFallbackToFile`), kad veiktų React Router maršrutai. Nežinomi `/api/...` adresai ir toliau grąžina JSON 404.
+
+### Architektūra
+
+| Sritis | Sprendimas | Kur |
+|---|---|---|
+| Karkasas | React 19 su TypeScript, surenkama Vite | `client/` |
+| Maršrutai | React Router: `/`, `/categories/:id`, `/categories/:id/posts/:id`, `/login`, `/register`, `/dashboard`, `/admin/users` | `src/App.tsx` |
+| Būsena: prisijungimas | React Context (`AuthProvider`): naudotojas ir veiksmai `login`, `register`, `logout` | `src/auth/AuthContext.tsx` |
+| Būsena: duomenys iš API | Kiekvienas puslapis turi savo būseną (`useState`) ir krauna duomenis per `useApiData` hook'ą | `src/hooks/useApiData.ts` |
+| Pranešimai naudotojui | Toast pranešimai per Context (be `alert()`) | `src/components/Toast.tsx` |
+| API klientas | `fetch` su JSON. Access token laikomas tik atmintyje, refresh token – HttpOnly cookie | `src/api/client.ts`, `src/api/forum.ts` |
+| Tokenų atnaujinimas | Gavus 401, klientas vieną kartą kviečia `/api/auth/refresh` ir pakartoja užklausą. Perkrovus puslapį sesija atkuriama tuo pačiu būdu | `refreshSession()` faile `src/api/client.ts` |
+| Teisės UI | Mygtukai rodomi pagal rolę ir autorių (`canModifyContent`), bet sprendimą visada priima API | `src/auth/permissions.ts`, `src/auth/RequireAuth.tsx` |
+
+### Reikalavimų įgyvendinimas
+
+| Reikalavimas | Įgyvendinimas | Kur |
+|---|---|---|
+| CRUD visiems 3 objektams per sąsają | Kategorijos (admin), įrašai ir komentarai (autorius, moderatorius, admin): kūrimas, peržiūra, redagavimas, trynimas | `src/pages/*`, `src/features/*` |
+| Registracija, prisijungimas, tokenų atnaujinimas | Registracija su automatiniu prisijungimu, tylus atnaujinimas | `src/pages/AuthPages.tsx`, `src/api/client.ts` |
+| Bent 4 skirtingi įvedimo elementai | `text`, `email`, `password`, `search`, `date`, `textarea`, `select`, `checkbox`, `radio` | Registracija, įrašo forma, įrašų filtrai, rolės keitimas |
+| Duomenys JSON formatu | Visos užklausos ir atsakymai – `application/json` | `src/api/client.ts` |
+| Prisitaikantys paveikslėliai | `img { max-width: 100%; height: auto }`; hero naudoja `<picture>` su 800px ir 1600px versijomis | `src/styles/base.css`, `src/pages/HomePage.tsx` |
+| Vektorinės ikonos meniu | lucide-react SVG ikonos meniu punktuose ir mygtukuose | `src/components/layout/Header.tsx` |
+| Header ir footer | Skirtingi fonai ir stiliai; nuorodos ir mygtukai kiekvienoje srityje atrodo skirtingai | `src/styles/layout.css` |
+| Modaliniai langai | Kūrimo, redagavimo, trynimo patvirtinimo, rolės keitimo formos ir forumo taisyklės | `src/components/Modal.tsx`, `ConfirmDialog.tsx`, `RulesModal.tsx` |
+| Animacijos | Puslapio įėjimas, sąrašų pasirodymas paeiliui, skeleton shimmer kraunant, besisukantis d20, modalų ir toast įėjimas, kortelių pakilimas ir paveikslėlio priartinimas užvedus pelę | `src/styles/animations.css`, `src/styles/pages.css` |
+| Vientisa spalvų paletė | Spalvos, tarpai ir šriftai aprašyti CSS kintamaisiais | `src/styles/tokens.css` |
+| Nestandartinis šriftas | Cinzel (antraštės) ir Source Sans 3 (tekstas) iš Google Fonts per Fontsource paketus, įtraukiami į build | `src/main.tsx` |
+| Grįžtamasis ryšys | Toast pranešimai, klaidos prie laukų, mygtukų būsenos („Saugoma…“), tuščių sąrašų ir klaidų pranešimai | `src/components/Toast.tsx`, `src/components/FormField.tsx` |
+| Responsive, breakpoint | 1024px (planšetė) ir 768px (telefonas). Visos media užklausos viename faile | `src/styles/responsive.css` |
+| Hamburger meniu | Iki 768px meniu paslepiamas už mygtuko, atidarytas išslenka žemyn | `Header.tsx`, `responsive.css` |
+| Tinklelis | 8px tarpų skalė (`--space-*`), CSS Grid kortelėms, filtrams ir footer stulpeliams | `tokens.css`, `pages.css` |
+| Pasiekiamumas | Visi laukai turi `label`, klaidos susietos `aria-describedby`, modalai užsidaro Esc, matomas fokusas, „Pereiti prie turinio“ nuoroda | `FormField.tsx`, `Modal.tsx`, `base.css` |
+
+### Grafikos šaltiniai
+
+- **Ikonos:** [Lucide](https://lucide.dev) (ISC licencija), naudojamos kaip React komponentai, kurie sugeneruoja `<svg>`.
+- **Iliustracijos:** logotipas (d20), kategorijų iliustracijos ir tuščio sąrašo iliustracija nupieštos šiam projektui kaip SVG failai (`client/public/images`). Hero paveikslėlis nupieštas kaip SVG ir eksportuotas į PNG (800px ir 1600px), kad būtų parodytas rastrinio paveikslėlio prisitaikymas.
+- **Šriftai:** [Cinzel](https://fonts.google.com/specimen/Cinzel) ir [Source Sans 3](https://fonts.google.com/specimen/Source+Sans+3), SIL Open Font License.
+
+## Publikavimas (Azure)
+
+Viena Azure App Service aplikacija aptarnauja ir API, ir sąsają; duomenys saugomi Azure Database for MySQL.
+
+1. **Duomenų bazė.** Azure portale sukurkite *Azure Database for MySQL – Flexible Server* (Burstable B1ms). Skiltyje *Networking* leiskite prieigą Azure paslaugoms. Sukurkite duomenų bazę `dnd_forum`.
+2. **Aplikacija.** Sukurkite *App Service* (Runtime: .NET 10, Linux, planas F1 arba B1).
+3. **Nustatymai.** App Service → *Environment variables* pridėkite:
+
+   | Pavadinimas | Reikšmė |
+   |---|---|
+   | `ConnectionStrings__ForumDatabase` | `server=<serveris>.mysql.database.azure.com;port=3306;database=dnd_forum;user=<vartotojas>;password=<slaptažodis>;SslMode=Required` |
+   | `Jwt__SigningKey` | Atsitiktinė, bent 32 simbolių eilutė (kita nei kūrimo aplinkoje) |
+
+4. **Sąsajos build.** `cd client && npm run build` – failai atsiranda `wwwroot`.
+5. **Publikavimas.** Visual Studio: dešiniu pelės mygtuku ant API projekto → *Publish* → *Azure* → *Azure App Service (Linux)* → pasirinkite sukurtą aplikaciją → *Publish*.
+
+Paleidimo metu `Database.Migrate()` sukuria lenteles ir pradinius duomenis. Svetainė pasiekiama adresu `https://<aplikacija>.azurewebsites.net`.

@@ -48,8 +48,18 @@ app.UseStatusCodePages();
 app.MapOpenApi();
 
 app.UseHttpsRedirection();
+
+// The React build (client/ → wwwroot) is served by the same app, so the UI and the API share one
+// address and the SameSite=Strict refresh cookie works without CORS.
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+
+// Unknown /api addresses stay JSON 404s; every other unknown address is a React route.
+app.MapFallback("/api/{**path}", () => Results.Problem(statusCode: StatusCodes.Status404NotFound));
+app.MapFallbackToFile("index.html");
 
 app.Run();

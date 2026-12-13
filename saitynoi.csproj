@@ -5,6 +5,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>0e0a09a6-da64-4023-94be-4d517212e8d7</UserSecretsId>
+    <!-- The React app in client/ is built separately with npm; its output lands in wwwroot. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);client\**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>

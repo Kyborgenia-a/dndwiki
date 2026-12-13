@@ -1,0 +1,215 @@
+/*
+ * All breakpoints of the site are in this file.
+ * Tablet: up to 1024px. Mobile: up to 768px (hamburger menu, one column).
+ * To move the mobile breakpoint, change 768px below.
+ */
+
+@media (max-width: 1024px) {
+  .card-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .filters {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .filters__field--search {
+    grid-column: 1 / -1;
+  }
+
+  .page-banner {
+    grid-template-columns: 240px 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  :root {
+    --header-height: 64px;
+  }
+
+  body {
+    font-size: 1rem;
+  }
+
+  .container {
+    padding-inline: var(--space-4);
+  }
+
+  /* Header: the menu folds behind the hamburger button. */
+  .hamburger {
+    display: inline-grid;
+    place-items: center;
+  }
+
+  .site-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    background: var(--color-ink-raised);
+    border-bottom: 2px solid var(--color-gold-dark);
+    box-shadow: 0 12px 24px rgb(19 17 31 / 0.4);
+  }
+
+  .site-menu.is-open {
+    display: flex;
+    animation: menu-down 220ms var(--transition) both;
+  }
+
+  .site-nav {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .site-nav__link {
+    padding: var(--space-3) var(--space-2);
+    border-bottom: 1px solid rgb(239 227 196 / 0.1);
+  }
+
+  .site-nav__link::after {
+    left: var(--space-2);
+    right: auto;
+    width: 40px;
+  }
+
+  .site-account {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .site-account__user {
+    justify-content: center;
+  }
+
+  .header-button {
+    justify-content: center;
+  }
+
+  /* Content: one column. */
+  .page-title {
+    font-size: 1.6rem;
+  }
+
+  /* The hero image sits above the text instead of behind it. */
+  .hero {
+    background: var(--color-ink);
+  }
+
+  .hero__image {
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+  }
+
+  .hero__content {
+    grid-area: 2 / 1;
+    max-width: none;
+    padding: var(--space-5);
+    background: none;
+  }
+
+  .hero__title {
+    font-size: 1.8rem;
+  }
+
+  .section-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .section-head__tools {
+    flex-direction: column;
+  }
+
+  .section-head__tools .input-with-icon {
+    width: 100%;
+  }
+
+  .card-grid,
+  .stat-grid,
+  .dashboard-grid,
+  .form__row,
+  .filters,
+  .auth-layout,
+  .page-banner {
+    grid-template-columns: 1fr;
+  }
+
+  .filters__field--search {
+    grid-column: auto;
+  }
+
+  .auth-layout__art {
+    display: none;
+  }
+
+  .article,
+  .auth-card {
+    padding: var(--space-5);
+  }
+
+  .modal-backdrop {
+    align-items: end;
+    padding: 0;
+  }
+
+  .modal {
+    max-height: 92vh;
+    border-radius: var(--radius-large) var(--radius-large) 0 0;
+  }
+
+  /* The users table becomes stacked cards; data-label holds the column name. */
+  .data-table thead {
+    display: none;
+  }
+
+  .data-table tr {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .data-table td {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: 0;
+    border: 0;
+  }
+
+  .data-table td[data-label]::before {
+    content: attr(data-label);
+    font-weight: 600;
+    color: var(--color-muted);
+  }
+
+  .data-table__actions {
+    justify-content: stretch;
+    margin-top: var(--space-2);
+  }
+
+  .data-table__actions .button {
+    flex: 1;
+  }
+
+  .error-state {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .error-state .button {
+    margin-left: 0;
+  }
+
+  /* Footer: columns stack. */
+  .site-footer__inner {
+    grid-template-columns: 1fr;
+    gap: var(--space-5);
+    padding-block: var(--space-6) var(--space-5);
+  }
+}

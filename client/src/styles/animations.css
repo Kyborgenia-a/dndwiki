@@ -1,0 +1,128 @@
+/* All keyframe animations used by the site. */
+
+/* Page content slides up slightly on every navigation (Layout gives <main> a new key). */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.page-enter {
+  animation: page-enter 400ms var(--transition) both;
+}
+
+/* Loaded list items appear one after another; --i is the item index set in the component. */
+.list-enter {
+  animation: page-enter 450ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+/* Skeleton placeholders: a light band moves across while data loads. */
+@keyframes shimmer {
+  from {
+    background-position: -400px 0;
+  }
+  to {
+    background-position: 400px 0;
+  }
+}
+
+.skeleton {
+  border-radius: var(--radius);
+  background: linear-gradient(90deg, #ece3cf 0%, #f8f2e4 50%, #ece3cf 100%) 0 0 / 800px 100%;
+  animation: shimmer 1.3s linear infinite;
+}
+
+/* The d20 loading spinner rolls. */
+@keyframes roll {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(180deg) scale(0.9);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+.spinner__die {
+  animation: roll 1.1s cubic-bezier(0.6, 0.1, 0.4, 0.9) infinite;
+}
+
+/* Modal: the backdrop fades in, the window grows from slightly smaller. */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.modal-backdrop {
+  animation: fade-in 200ms ease both;
+}
+
+.modal {
+  animation: modal-in 260ms var(--transition) both;
+}
+
+/* Toasts slide in from the right. */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(110%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.toast {
+  animation: toast-in 320ms var(--transition) both;
+}
+
+/* The hero moon glows softly. */
+@keyframes glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0 rgb(214 165 72 / 0));
+  }
+  50% {
+    filter: drop-shadow(0 0 14px rgb(214 165 72 / 0.55));
+  }
+}
+
+.brand__logo {
+  animation: glow 4s ease-in-out infinite;
+}
+
+/* Mobile menu drops down when the hamburger is pressed. */
+@keyframes menu-down {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
