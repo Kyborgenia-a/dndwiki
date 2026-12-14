@@ -37,6 +37,8 @@ public static class ForumSeedData
         modelBuilder.Entity<Category>().HasData(Categories());
         modelBuilder.Entity<Post>().HasData(Posts());
         modelBuilder.Entity<Comment>().HasData(Comments());
+
+        WikiSeedData.Apply(modelBuilder);
     }
 
     private static DateTime Utc(int month, int day, int hour, int minute) =>

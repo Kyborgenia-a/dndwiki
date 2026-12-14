@@ -226,3 +226,15 @@
   color: rgb(185 179 214 / 0.7);
   border-top: 1px solid rgb(185 179 214 / 0.15);
 }
+
+.site-footer__attribution {
+  padding-bottom: 0;
+}
+
+.site-footer__attribution + .site-footer__bottom {
+  border-top: none;
+}
+
+.site-footer__attribution a {
+  color: var(--color-gold);
+}

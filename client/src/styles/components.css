@@ -672,3 +672,12 @@
   align-items: center;
   gap: var(--space-3);
 }
+
+/* Reference (wiki) entries authored by the system account */
+.avatar--system {
+  background: linear-gradient(135deg, var(--color-gold), var(--color-gold-dark));
+}
+
+.author--system {
+  color: var(--color-gold-dark);
+}

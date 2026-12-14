@@ -8,7 +8,7 @@ import { Breadcrumbs } from '../components/Breadcrumbs'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { Spinner } from '../components/Spinner'
 import { ErrorState } from '../components/StateMessages'
-import { Avatar } from '../components/UserBadges'
+import { AuthorLabel } from '../components/AuthorLabel'
 import { CommentsSection } from '../features/comments/CommentsSection'
 import { PostFormModal } from '../features/posts/PostFormModal'
 import { useApiData } from '../hooks/useApiData'
@@ -58,9 +58,7 @@ export function PostPage() {
           </Link>
           <h1 className="page-title">{current.title}</h1>
           <div className="article__meta">
-            <span className="author">
-              <Avatar name={current.authorName} /> {current.authorName}
-            </span>
+            <AuthorLabel name={current.authorName} />
             <span>
               <CalendarDays size={16} aria-hidden="true" />
               <time dateTime={current.createdAt}>{formatDateTime(current.createdAt)}</time>

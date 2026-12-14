@@ -12,6 +12,7 @@ import { RoleModal } from '../features/users/RoleModal'
 import { useApiData } from '../hooks/useApiData'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { formatDate } from '../utils/format'
+import { isSystemAuthor } from '../utils/systemAuthor'
 
 const USERS_PER_PAGE = 10
 
@@ -48,12 +49,15 @@ export function AdminUsersPage() {
             <tbody>
               {users.data.items.map((user, index) => {
                 const isSelf = user.id === currentUser?.id
+                const isSystem = isSystemAuthor(user.userName)
+                const isLocked = isSelf || isSystem
                 return (
                   <tr key={user.id} className="list-enter" style={{ '--i': index } as CSSProperties}>
                     <td data-label="Naudotojas">
                       <span className="author">
                         <Avatar name={user.userName} size="small" /> {user.userName}
                         {isSelf && <span className="tag tag--muted">Jūs</span>}
+                        {isSystem && <span className="tag tag--muted">Sistema</span>}
                       </span>
                     </td>
                     <td data-label="El. paštas">{user.email}</td>
@@ -62,10 +66,10 @@ export function AdminUsersPage() {
                     </td>
                     <td data-label="Užsiregistravo">{formatDate(user.createdAt)}</td>
                     <td className="data-table__actions">
-                      <button type="button" className="button button--secondary button--small" onClick={() => setEditing(user)} disabled={isSelf}>
+                      <button type="button" className="button button--secondary button--small" onClick={() => setEditing(user)} disabled={isLocked}>
                         <ShieldCheck size={16} aria-hidden="true" /> Rolė
                       </button>
-                      <button type="button" className="button button--danger-outline button--small" onClick={() => setDeleting(user)} disabled={isSelf}>
+                      <button type="button" className="button button--danger-outline button--small" onClick={() => setDeleting(user)} disabled={isLocked}>
                         <Trash2 size={16} aria-hidden="true" /> Šalinti
                       </button>
                     </td>

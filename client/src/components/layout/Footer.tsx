@@ -52,6 +52,17 @@ export function Footer() {
           </ul>
         </section>
       </div>
+      <p className="site-footer__bottom site-footer__attribution">
+        Oficiali informacija pagal{' '}
+        <a href="https://www.dndbeyond.com/srd" target="_blank" rel="noreferrer">
+          System Reference Document 5.2.1
+        </a>{' '}
+        (Wizards of the Coast), licencija{' '}
+        <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noreferrer">
+          CC-BY-4.0
+        </a>
+        .
+      </p>
       <p className="site-footer__bottom">© {new Date().getFullYear()} D&amp;D Forumas · Saityno taikomųjų programų projektavimas</p>
       {isRulesOpen && <RulesModal onClose={() => setIsRulesOpen(false)} />}
     </footer>

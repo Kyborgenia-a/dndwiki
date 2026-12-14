@@ -72,7 +72,7 @@ Naudotojai (`User`) ir jų prisijungimo sesijos (`UserSession`) nėra taikomosio
    dotnet run --launch-profile https
    ```
 
-Paleidimo metu programa automatiškai pritaiko EF Core migracijas. Jei `dnd_forum` duomenų bazės nėra, ji sukuriama ir užpildoma pradiniais duomenimis: 5 naudotojais, 5 kategorijomis, 10 įrašų ir 15 komentarų.
+Paleidimo metu programa automatiškai pritaiko EF Core migracijas. Jei `dnd_forum` duomenų bazės nėra, ji sukuriama ir užpildoma pradiniais duomenimis: 5 naudotojais, 5 kategorijomis, 10 įrašų ir 15 komentarų, taip pat wiki informacija (žr. skyrių „Wiki informacija (SRD 5.2.1)“).
 
 ### Demonstraciniai naudotojai
 
@@ -83,6 +83,19 @@ Paleidimo metu programa automatiškai pritaiko EF Core migracijas. Jei `dnd_foru
 | `drakonu_medziotojas` | `Narys123!` | Member |
 | `burtininke_ieva` | `Narys123!` | Member |
 | `nykstukas_tomas` | `Narys123!` | Member |
+
+Sisteminė paskyra `dnd_wiki` turi atsitiktinį, niekur neišsaugotą slaptažodį, todėl prie jos prisijungti negalima.
+
+### Wiki informacija (SRD 5.2.1)
+
+Be naudotojų įrašų, duomenų bazėje yra 41 oficialus informacinis įrašas: 12 klasių, 9 rasės, 13 burtų ir 7 žaidimo taisyklių santraukos (nauja kategorija „Žaidimo taisyklės“). Duomenų bazės struktūra nekeičiama: tai tik papildomi pradiniai duomenys (`Data/WikiSeedData.cs`, migracija `WikiSeed`).
+
+- Įrašų autorius yra sisteminė paskyra `dnd_wiki` (ID 1000). Sąsajoje vietoje naudotojo vardo rodoma „Oficiali informacija · SRD 5.2“.
+- Sisteminės paskyros negalima ištrinti ar pakeisti jos rolės: API grąžina 403, o administravimo puslapyje mygtukai išjungti.
+- Įrašų ID prasideda nuo 1001, taisyklių kategorijos ID yra 100, todėl naudotojų kuriami įrašai su jais nesikerta.
+- Tekstas parašytas lietuviškai savais žodžiais pagal *System Reference Document 5.2.1* (Wizards of the Coast LLC), licencija [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/legalcode). Player's Handbook ir Dungeon Master's Guide tekstas nekopijuojamas.
+
+> This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
 API pasiekiamas adresu `https://localhost:7135/api`. Šis adresas grąžina nuorodas į visus pagrindinius resursus.
 

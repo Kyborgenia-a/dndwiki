@@ -81,6 +81,11 @@ public class UsersController : ControllerBase
             return OwnAccountForbidden();
         }
 
+        if (userId == WikiSeedData.SystemUserId)
+        {
+            return SystemAccountForbidden();
+        }
+
         user.Role = request.Role;
         await _dbContext.SaveChangesAsync();
         await _sessions.RevokeAllSessionsAsync(userId);
@@ -106,6 +111,11 @@ public class UsersController : ControllerBase
             return OwnAccountForbidden();
         }
 
+        if (userId == WikiSeedData.SystemUserId)
+        {
+            return SystemAccountForbidden();
+        }
+
         _dbContext.Users.Remove(user);
         await _dbContext.SaveChangesAsync();
 
@@ -117,4 +127,10 @@ public class UsersController : ControllerBase
         Problem(
             statusCode: StatusCodes.Status403Forbidden,
             title: "Administrators cannot change their own role or delete their own account.");
+
+    // The system account owns the reference (wiki) entries; deleting it would delete them too.
+    private ObjectResult SystemAccountForbidden() =>
+        Problem(
+            statusCode: StatusCodes.Status403Forbidden,
+            title: "The system account that owns the reference entries cannot be changed or deleted.");
 }

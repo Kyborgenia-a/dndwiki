@@ -9,6 +9,7 @@ import { Avatar } from '../components/UserBadges'
 import { useApiData } from '../hooks/useApiData'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { excerpt, formatDate, formatDateTime, pluralize } from '../utils/format'
+import { displayAuthorName } from '../utils/systemAuthor'
 
 export function DashboardPage() {
   useDocumentTitle('Panelė')
@@ -76,7 +77,7 @@ export function DashboardPage() {
               <li key={post.id}>
                 <Link to={`/categories/${post.categoryId}/posts/${post.id}`}>{post.title}</Link>
                 <small>
-                  {post.categoryName} · {post.authorName} · {pluralize(post.commentCount, 'komentaras', 'komentarai', 'komentarų')}
+                  {post.categoryName} · {displayAuthorName(post.authorName)} · {pluralize(post.commentCount, 'komentaras', 'komentarai', 'komentarų')}
                 </small>
               </li>
             ))}
